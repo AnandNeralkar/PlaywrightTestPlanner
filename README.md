@@ -25,41 +25,49 @@ Playwright TypeScript practice project for the Rex Jones student registration ap
 
 The practice form is currently public. The suite also includes a login fallback in case authentication becomes required.
 
-## Test suite
+## Test suites and artifacts
 
 - Approved plan: [specs/student-registration-plan.md](specs/student-registration-plan.md)
-- Generated suite: [tests/student-registration.spec.ts](tests/student-registration.spec.ts)
+- Page Object: [page-objects/StudentRegistrationPage.ts](page-objects/StudentRegistrationPage.ts)
+- Scenario-01 POM suite: [tests/student-registration.test.ts](tests/student-registration.test.ts)
+- Test Case 290 negative name-validation suite: [tests/student-registration-tc290.test.ts](tests/student-registration-tc290.test.ts)
+- Requirements/testing artifacts: [Test Artifacts/](Test%20Artifacts/)
+- TC290 plan: [Test Artifacts/test-case-290-plan.md](Test%20Artifacts/test-case-290-plan.md)
 - Configured browsers: Chromium, Firefox, and WebKit
 
-The suite implements:
+The POM suites implement:
 
-- `TC-01`: Happy-path registration with all fields populated
-- `TC-02`: Required fields only
-- `TC-03`: Required-field validation
-- `TC-04`: Mobile, email, and date constraints
-- `TC-05`: Cascading country/state/city dropdowns
-- `TC-06`: Multiple programming languages and date picker
+- Scenario-01: Successful submission with all required fields completed
+- TC290: Required First Name and Last Name negative validation
+- TC290 coverage: both names empty, only First Name supplied, and only Last Name supplied
 
 ## Run tests
 
-Run the student registration suite in headless mode:
+Run Scenario-01:
 
 ```powershell
-npx.cmd playwright test tests/student-registration.spec.ts
+npx.cmd playwright test tests/student-registration.test.ts
 ```
 
-Run in headed mode:
+Run Test Case 290:
 
 ```powershell
-npx.cmd playwright test tests/student-registration.spec.ts --headed
+npx.cmd playwright test tests/student-registration-tc290.test.ts
+```
+
+Run a suite in headed mode:
+
+```powershell
+npx.cmd playwright test tests/student-registration.test.ts --headed
+npx.cmd playwright test tests/student-registration-tc290.test.ts --headed
 ```
 
 Run in one browser:
 
 ```powershell
-npx.cmd playwright test tests/student-registration.spec.ts --project=chromium
-npx.cmd playwright test tests/student-registration.spec.ts --project=firefox
-npx.cmd playwright test tests/student-registration.spec.ts --project=webkit
+npx.cmd playwright test tests/student-registration-tc290.test.ts --project=chromium
+npx.cmd playwright test tests/student-registration-tc290.test.ts --project=firefox
+npx.cmd playwright test tests/student-registration-tc290.test.ts --project=webkit
 ```
 
 Open the HTML report:
@@ -74,10 +82,21 @@ On Windows, `npx.cmd` is used because PowerShell may block `npx.ps1` under the m
 
 - The suite uses resilient role/test-id/CSS locators.
 - The submit button is located by its accessible role/name (`Submit`) because `#button-20` is not consistently present.
+- TC290 verifies `First Name is a required field` and `Last Name is a required field`; submission is blocked by the live form.
 - The mobile field has `maxlength="10"` and the suite verifies that overlong input is truncated.
 - The live email field is currently a text input without HTML email validation; TC-04 records the current field behavior rather than assuming stronger browser validation.
 - Dropdown option sets can vary or update asynchronously, so TC-05 uses explicit waits and assertions where needed.
 - Confirmation values are verified from the dialog table where the application renders them.
+
+## CLI exploration
+
+The TC290 plan was explored with `playwright-cli`, and local YAML snapshots are stored in [Test Artifacts/](Test%20Artifacts/) for review:
+
+- `tc290-both-empty.yaml`
+- `tc290-first-only.yaml`
+- `tc290-last-only.yaml`
+
+CLI snapshot output is intentionally kept as local test artifacts and is excluded through `.gitignore`.
 
 ## MCP and tooling
 
@@ -85,7 +104,8 @@ No new MCP package is required for the local test suite. Existing Playwright MCP
 
 When updating this project:
 
-1. Update the approved plan in [specs/student-registration-plan.md](specs/student-registration-plan.md) first.
-2. Update [tests/student-registration.spec.ts](tests/student-registration.spec.ts) to match current application behavior.
-3. Verify in all configured browsers.
-4. Record significant locator, application behavior, login, or command changes in this README.
+1. Update the approved plan or Test Artifacts plan first.
+2. Update [page-objects/StudentRegistrationPage.ts](page-objects/StudentRegistrationPage.ts) for POM changes.
+3. Update POM-compliant tests under [tests/](tests/) and keep raw locators out of test files.
+4. Verify in all configured browsers.
+5. Record significant locator, application behavior, login, or command changes in this README.
